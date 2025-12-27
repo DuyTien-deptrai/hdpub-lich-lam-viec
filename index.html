@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>HD Pub – Đăng ký lịch làm việc</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#111;
+    color:#fff;
+    padding:20px;
+}
+h2{text-align:center;color:#ffd54f}
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+    background:#1e1e1e
+}
+th,td{
+    border:1px solid #444;
+    padding:6px;
+    text-align:center
+}
+th{background:#2e2e2e}
+.department{
+    background:#2a2a2a;
+    font-weight:bold;
+    color:#90caf9
+}
+select{width:100%}
+.locked{color:#f44336;font-weight:bold}
+.info{text-align:center;margin-top:10px;color:#90caf9}
+</style>
+</head>
+
+<body>
+
+<h2>📅 HD Pub – Đăng ký lịch làm việc theo tuần</h2>
+<div class="info" id="status"></div>
+
+<table>
+<thead>
+<tr>
+    <th>Bộ phận</th>
+    <th>Nhân viên</th>
+    <th>Thứ 2</th>
+    <th>Thứ 3</th>
+    <th>Thứ 4</th>
+    <th>Thứ 5</th>
+    <th>Thứ 6</th>
+    <th>Thứ 7</th>
+    <th>Chủ nhật</th>
+</tr>
+</thead>
+<tbody id="schedule"></tbody>
+</table>
+
+<script>
+const shifts=["Nghỉ","6h-10h","10h-16h","16h-22h"];
+
+const data=[
+{dept:"PHA CHẾ",names:[
+"Lê Duy Khánh",
+"Trần Minh Kiệt",
+"Trương Anh Kỳ",
+"Nguyễn Kim Nhi",
+"Võ Thị Thúy Kiều",
+"Đặng Thị Huỳnh Hương",
+"Nguyễn Thị Mỹ"
+]},
+{dept:"PHỤC VỤ",names:[
+"Đỗ Công Hậu",
+"Trang Đặng Hồng Hân",
+"Nguyễn Duy Tiến",
+"Võ Hồ Diệp"
+]}
+];
+
+function isOpen(){
+    const n=new Date(),d=n.getDay(),h=n.getHours();
+    if(d===6 && h>=7) return true;
+    if(d===0 && h<=23) return true;
+    return false;
+}
+
+function weekKey(){
+    const n=new Date(),y=n.getFullYear();
+    const w=Math.ceil((((n-new Date(y,0,1))/86400000)+new Date(y,0,1).getDay()+1)/7);
+    return y+"-week-"+w;
+}
+
+const key=weekKey(), open=isOpen();
+document.getElementById("status").innerHTML=open
+?"🟢 Đang mở đăng ký"
+:"<span class='locked'>🔒 Đã khóa đăng ký</span>";
+
+const tbody=document.getElementById("schedule");
+let idx=0;
+
+data.forEach(g=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td class="department" colspan="9">${g.dept}</td>`;
+    tbody.appendChild(tr);
+
+    g.names.forEach(name=>{
+        const tr2=document.createElement("tr");
+        tr2.innerHTML=`<td></td><td>${name}</td>`;
+        for(let d=0;d<7;d++){
+            const td=document.createElement("td");
+            const s=document.createElement("select");
+            shifts.forEach(v=>{
+                const o=document.createElement("option");
+                o.text=v;o.value=v;s.appendChild(o);
+            });
+            const save=localStorage.getItem(`${key}-${idx}-${d}`);
+            if(save) s.value=save;
+            s.disabled=!open;
+            s.onchange=()=>localStorage.setItem(`${key}-${idx}-${d}`,s.value);
+            td.appendChild(s);
+            tr2.appendChild(td);
+        }
+        tbody.appendChild(tr2);
+        idx++;
+    });
+});
+
+// xóa tuần cũ
+Object.keys(localStorage).forEach(k=>{
+    if(!k.startsWith(key)) localStorage.removeItem(k);
+});
+</script>
+
+</body>
+</html>
+
